@@ -1,6 +1,6 @@
 LANGUAGE_NAME := tree-sitter-faust
 HOMEPAGE_URL := https://github.com/khiner/tree-sitter-faust
-VERSION := 1.2.0
+VERSION := 2.0.0
 DESCRIPTION := Tree-sitter grammar for the Faust audio programming language
 
 # repository

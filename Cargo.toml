@@ -1,7 +1,7 @@
 [package]
 name = "tree-sitter-faust"
 description = "Tree-sitter grammar for the Faust audio programming language"
-version = "1.2.0"
+version = "2.0.0"
 authors = ["Karl Hiner"]
 license = "MIT"
 readme = "README.md"

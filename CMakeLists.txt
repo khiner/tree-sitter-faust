@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 project(tree-sitter-faust
-        VERSION "1.2.0"
+        VERSION "2.0.0"
         DESCRIPTION "Tree-sitter grammar for the Faust audio programming language"
         HOMEPAGE_URL "https://github.com/khiner/tree-sitter-faust"
         LANGUAGES C)
