@@ -47,3 +47,77 @@ BS = fvariable(int count, "math.h");
       type: (int_type)
       name: (identifier)
       include_file: (string))))
+
+====
+Include file forms
+====
+
+a = fconstant(int x, <math.h>);
+b = fconstant(int x, <math>);
+c = fconstant(int x, <>);
+d = fconstant(int x, <.h>);
+e = fvariable(float x, "any file.hh");
+f = ffunction(int f|g(any, int, float), "", "");
+g = ffunction(float f(), <a.h>, "lib");
+
+---
+(program
+  (definition
+    variable: (identifier)
+    value: (fconst type: (int_type) name: (identifier) include_file: (fstring)))
+  (definition
+    variable: (identifier)
+    value: (fconst type: (int_type) name: (identifier) include_file: (fstring)))
+  (definition
+    variable: (identifier)
+    value: (fconst type: (int_type) name: (identifier) include_file: (fstring)))
+  (definition
+    variable: (identifier)
+    value: (fconst type: (int_type) name: (identifier) include_file: (fstring)))
+  (definition
+    variable: (identifier)
+    value: (fvariable type: (float_type) name: (identifier) include_file: (string)))
+  (definition
+    variable: (identifier)
+    value: (ffunction
+      (signature
+        type: (int_type)
+        (function_names (function_name) (function_name))
+        (parameter_types (any_type) (int_type) (float_type)))
+      include_file: (string)
+      library_file: (string)))
+  (definition
+    variable: (identifier)
+    value: (ffunction
+      (signature
+        type: (float_type)
+        (function_names (function_name)))
+      include_file: (fstring)
+      library_file: (string))))
+
+====
+Fstring with a long extension
+:error
+====
+
+a = fconstant(int x, <math.hh>);
+
+---
+
+====
+Fstring with a digit
+:error
+====
+
+a = fconstant(int x, <math2.h>);
+
+---
+
+====
+Documentation tag as an include file
+:error
+====
+
+a = fconstant(int x, <mdoc>);
+
+---

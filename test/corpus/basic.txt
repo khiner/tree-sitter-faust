@@ -74,7 +74,7 @@ Metadata
 ====
 
 declare name "Noise";
-declare complex_string "a\"\n\r!@#$%^&*(),<.>?/~`{}\|\';:";
+declare math::name "Noise";
 
 declare add author "Karl Hiner";
 add = +;
@@ -151,3 +151,342 @@ process = component("freeverb.dsp")[foo(x) = 1; bar = _;];
       (substitutions
         (function_definition name: (identifier) (arguments (identifier)) value: (int))
         (definition variable: (identifier) value: (wire))))))
+
+====
+String
+====
+
+declare symbols "'!@#$%^&*(),<.>?/~`{}|;:[] // /* **";
+declare multiline "A string has no escape sequences,
+and it may span lines";
+declare empty "";
+
+---
+(program
+  (global_metadata key: (identifier) value: (string))
+  (global_metadata key: (identifier) value: (string))
+  (global_metadata key: (identifier) value: (string)))
+
+====
+String with a backslash
+:error
+====
+
+declare name "a\nb";
+
+---
+
+====
+String with an escaped quote
+:error
+====
+
+declare name "a\"b";
+
+---
+
+====
+String with a comment end
+:error
+====
+
+declare name "a*/b";
+
+---
+
+====
+Comment ending in a backslash
+====
+
+// A backslash does not continue a line comment \
+foo = 1;
+/* A block comment ends at the first star-slash **/
+bar = 2; /*/ still one comment */
+
+---
+(program
+  (comment)
+  (definition (identifier) (int))
+  (comment)
+  (definition (identifier) (int))
+  (comment))
+
+====
+Unterminated block comment
+====
+
+foo = 1;
+/* This comment is still open at the end of the file
+
+---
+(program
+  (definition (identifier) (int))
+  (comment))
+
+====
+Form feed is not whitespace
+:error
+====
+
+foo = 1;bar = 2;
+
+---
+
+====
+Qualified identifier
+====
+
+::a::b = c::_d1::E_;
+foo(a::b) = a::b;
+process2 = process::effect;
+effect = process;
+
+---
+(program
+  (definition variable: (identifier) value: (identifier))
+  (function_definition name: (identifier) (arguments (identifier)) value: (identifier))
+  (definition variable: (identifier) value: (identifier))
+  (definition variable: (identifier) value: (identifier)))
+
+====
+Qualified identifier with whitespace
+:error
+====
+
+foo = a :: b;
+
+---
+
+====
+Identifier that starts with a keyword
+====
+
+parfoo = int2 : seqq, mem_, xorx, minputs;
+with1(letrecs) = wheres.cases;
+true = float::int, ::par;
+
+---
+(program
+  (definition
+    (identifier)
+    (sequential
+      (identifier)
+      (parallel
+        (identifier)
+        (parallel (identifier) (parallel (identifier) (identifier))))))
+  (function_definition
+    (identifier)
+    (arguments (identifier))
+    (access (identifier) (identifier)))
+  (definition (identifier) (parallel (identifier) (identifier))))
+
+====
+Keyword as a definition name
+:error
+====
+
+par = 1;
+
+---
+
+====
+Keyword as an expression
+:error
+====
+
+foo = any;
+
+---
+
+====
+Keyword as a parameter
+:error
+====
+
+foo = \(sum).(1);
+
+---
+
+====
+Keyword as an accessed definition
+:error
+====
+
+foo = bar.int;
+
+---
+
+====
+Keyword as a metadata key
+:error
+====
+
+declare library "foo";
+
+---
+
+====
+Unused keyword as a definition name
+:error
+====
+
+minput = 1;
+
+---
+
+====
+Unused keyword as an expression
+:error
+====
+
+foo = minput;
+
+---
+
+====
+Variant on any statement
+====
+
+singleprecision declare name "Noise";
+doubleprecision quadprecision declare add author "Karl Hiner";
+fixedpointprecision <mdoc>text</mdoc>
+singleprecision doubleprecision add = +;
+
+---
+(program
+  (global_metadata (variants (single_precision)) (identifier) (string))
+  (function_metadata
+    (variants (double_precision) (quad_precision))
+    (identifier)
+    (identifier)
+    (string))
+  (documentation (variants (fixed_point_precision)))
+  (definition
+    (variants (single_precision) (double_precision))
+    (identifier)
+    (add)))
+
+====
+Variant without a statement
+:error
+====
+
+foo = 1;
+singleprecision
+
+---
+
+====
+Substitution precedence
+====
+
+process = a + b[c = 1;].d';
+
+---
+(program
+  (definition
+    variable: (identifier)
+    value: (infix
+      left: (identifier)
+      operator: (add)
+      right: (modifier
+        operand: (access
+          environment: (substitution
+            expression: (identifier)
+            (substitutions (definition variable: (identifier) value: (int))))
+          definition: (identifier))
+        operator: (one_sample_delay)))))
+
+====
+Longest match
+====
+
+a = - > 1, + > 1, < : 1;
+b = x - >(1);
+c = x < y > z;
+d = >(1);
+
+---
+(program
+  (definition
+    (identifier)
+    (sequential
+      (parallel
+        (infix (sub) (gt) (int))
+        (parallel (infix (add) (gt) (int)) (lt)))
+      (int)))
+  (definition (identifier) (infix (identifier) (sub) (partial (gt) (int))))
+  (definition (identifier) (infix (infix (identifier) (lt) (identifier)) (gt) (identifier)))
+  (definition (identifier) (partial (gt) (int))))
+
+====
+Merge operator at the start of an operand
+:error
+====
+
+process = (+>_);
+
+---
+
+====
+Split operator at the start of an operand
+:error
+====
+
+process = (<:_);
+
+---
+
+====
+Arrow in an expression
+:error
+====
+
+process = a->(b);
+
+---
+
+====
+Arrow in a definition
+:error
+====
+
+process=>(1);
+
+---
+
+====
+Fstring in an expression
+:error
+====
+
+process = a<b>c;
+
+---
+
+====
+Fstring at the start of an operand
+:error
+====
+
+process = <.h>(1);
+
+---
+
+====
+Closing tag at the start of an operand
+:error
+====
+
+process = a - </diagram> b > c;
+
+---
+
+====
+Identifier that starts with an infix keyword
+:error
+====
+
+process = a xorb;
+
+---

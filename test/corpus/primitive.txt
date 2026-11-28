@@ -302,9 +302,9 @@ triangleWave = waveform{0,0.5,1,0.5,0,-0.5,-1,-.5};
         (int)
         (real)
         (int)
-        (real)
-        (int)
-        (real)))))
+        (unary_number (real))
+        (unary_number (int))
+        (unary_number (real))))))
 
 ===
 Route
@@ -368,3 +368,42 @@ num_ints = inputs(expr);
   (definition
     variable: (identifier)
     value: (inputs expression: (identifier))))
+
+====
+Function call arity
+====
+
+a = +(1, 2, 3);
+b = sin(1, 2);
+c = sin(1)(2);
+d = max(1);
+
+---
+(program
+  (definition
+    variable: (identifier)
+    value: (function_call callee: (add) (arguments (int) (int) (int))))
+  (definition
+    variable: (identifier)
+    value: (function_call (arguments (int) (int))))
+  (definition
+    variable: (identifier)
+    value: (function_call callee: (prim1 argument: (int)) (arguments (int))))
+  (definition
+    variable: (identifier)
+    value: (prim2 (arguments (int)))))
+
+====
+Lambda on the line after its backslash
+====
+
+double = \
+(x).(x * 2);
+
+---
+(program
+  (definition
+    variable: (identifier)
+    value: (lambda
+      (parameters (identifier))
+      value: (infix left: (identifier) operator: (mult) right: (int)))))

@@ -77,3 +77,33 @@ process = _,_,_ :> _;
         (wire)
         (parallel (wire) (wire)))
       (wire))))
+
+====
+Compositions in an argument
+====
+
+process = f(a : b <: c :> d +> e ~ g, h);
+
+---
+(program
+  (definition (identifier)
+    (function_call
+      (identifier)
+      (arguments
+        (split
+          (sequential (identifier) (identifier))
+          (merge
+            (identifier)
+            (merge
+              (identifier)
+              (recursive (identifier) (identifier)))))
+        (identifier)))))
+
+====
+With environment in an argument
+:error
+====
+
+process = f(a with { a = 1; });
+
+---

@@ -26,25 +26,41 @@ const define_binary_comp = (op, precedence, assoc, field_rule) => $ =>
 const define_infix = ($, symbol, precedence, assoc = 'left') =>
   prec[assoc](precedence, seq(field('left', $._infix_expression), field('operator', symbol), field('right', $._infix_expression)));
 
-const decimal = /[0-9]/;
-const sign = optional(/[+-]/);
+const id = /_*[a-zA-Z][_a-zA-Z0-9]*/;
+const fstring = /<[a-zA-Z]*(\.[a-zA-Z])?>/;
+
+// Faust lexer keywords
+const keywords = [
+  'with letrec where import declare case environment component library waveform route',
+  'singleprecision doubleprecision quadprecision fixedpointprecision',
+  'par seq sum prod inputs outputs ffunction fconstant fvariable int float any',
+  'button checkbox vslider hslider nentry vgroup hgroup tgroup vbargraph hbargraph soundfile',
+  'mem prefix xor attach enable control rdtable rwtable select2 select3',
+  'acos asin atan atan2 cos sin tan exp log log10 pow sqrt abs min max',
+  'fmod remainder floor ceil rint round assertbounds lowest highest minput',
+].flatMap(line => line.split(' '));
 
 export default grammar({
   name: 'faust',
-  extras: $ => [$.comment, /\s/, /\\\r?\n/],
+  extras: $ => [$.comment, /[ \t\n\r]/],
+  word: $ => $.identifier,
+  reserved: {
+    global: _ => keywords,
+  },
   rules: {
     program: $ => repeat(choice($.comment, $._statement)),
 
-    _statement: $ => choice($.file_import, $._definition, $._metadata_definition, $.documentation),
+    _statement: $ => choice($.file_import, $._definition, $._metadata_definition, $.documentation, $._unused_keyword),
 
     _definition: $ => seq(choice($.definition, $.function_definition), ';'),
-    definition: $ => seq(optional($.variants), field('variable', $.identifier), '=', field('value', $._expression)),
+    definition: $ => seq(optional($.variants), field('variable', $.identifier), $._def, field('value', $._expression)),
     function_definition: $ =>
-      seq(optional($.variants), field('name', $.identifier), '(', $.arguments, ')', '=', field('value', $._expression)),
+      seq(optional($.variants), field('name', $.identifier), '(', $.arguments, ')', $._def, field('value', $._expression)),
 
     _metadata_definition: $ => seq(choice($.global_metadata, $.function_metadata), ';'),
-    global_metadata: $ => seq('declare', field('key', $.identifier), field('value', $.string)),
-    function_metadata: $ => seq('declare', field('function_name', $.identifier), field('key', $.identifier), field('value', $.string)),
+    global_metadata: $ => seq(optional($.variants), 'declare', field('key', $.identifier), field('value', $.string)),
+    function_metadata: $ =>
+      seq(optional($.variants), 'declare', field('function_name', $.identifier), field('key', $.identifier), field('value', $.string)),
 
     file_import: $ => seq(optional($.variants), 'import', '(', field('filename', $.string), ')', ';'),
 
@@ -63,7 +79,8 @@ export default grammar({
         $.modifier,
         $.access,
         $.substitution,
-        $._primitive
+        $._primitive,
+        $._long_token_after_operand
       ),
 
     infix: $ =>
@@ -77,11 +94,7 @@ export default grammar({
         define_infix($, choice($.lt, $.le, $.gt, $.ge, $.eq, $.neq), PREC.COMPARISON)
       ),
 
-    // Unary numbers
-    unary_number: $ => prec(PREC.UNARY, seq(
-      field('operator', choice('-', '+')),
-      field('operand', $._number)
-    )),
+    unary_number: $ => prec(PREC.UNARY, seq(field('operator', choice('-', '+')), field('operand', $._number))),
 
     // Unary function call on an infix operator primitive
     partial: $ => prec(PREC.FUNCTION_CALL, seq(field('operator', $._infix), '(', field('operand', $._argument), ')')),
@@ -93,10 +106,11 @@ export default grammar({
     prim1: $ => prec(PREC.FUNCTION_CALL, seq(field('primitive', $._prim1), '(', field('argument', $._argument), ')')),
     prim2: $ => prec(PREC.FUNCTION_CALL, seq(field('primitive', $._prim2), '(', $.arguments, ')')),
     prim3: $ => prec(PREC.FUNCTION_CALL, seq(field('primitive', $._prim3), '(', $.arguments, ')')),
-    prim4: $ => prec(PREC.FUNCTION_CALL, seq(field('primitive', $._prim4), '(', $.arguments, ')')),
-    prim5: $ => prec(PREC.FUNCTION_CALL, seq(field('primitive', $._prim5), '(', $.arguments, ')')),
-    // Arbitrary non-primitive function call
-    function_call: $ => prec(PREC.FUNCTION_CALL, seq(field('callee', $._infix_expression), '(', $.arguments, ')')),
+    prim4: $ => prec(PREC.FUNCTION_CALL, seq(field('primitive', 'select3'), '(', $.arguments, ')')),
+    prim5: $ => prec(PREC.FUNCTION_CALL, seq(field('primitive', 'rwtable'), '(', $.arguments, ')')),
+    // Any other function call, including `+(1, 2, 3)` and `sin(1, 2)`
+    function_call: $ =>
+      prec(PREC.FUNCTION_CALL, seq(field('callee', choice($._infix_expression, $._infix, $._prim1)), '(', $.arguments, ')')),
     modifier: $ => prec(PREC.ACCESS, seq(field('operand', $._infix_expression), field('operator', $._modifier))),
     access: $ => prec(PREC.ACCESS, seq(field('environment', $._infix_expression), '.', field('definition', $.identifier))),
 
@@ -113,8 +127,8 @@ export default grammar({
         $._prim1,
         $._prim2,
         $._prim3,
-        $._prim4,
-        $._prim5,
+        'select3',
+        'rwtable',
         $.negate_id,
         $.identifier,
         seq('(', $._expression, ')'),
@@ -137,21 +151,20 @@ export default grammar({
         $.group, // vgroup, hgroup, tgroup
         $.soundfile,
         $.inputs,
-        $.outputs
+        $.outputs,
+        $._long_token_as_operand
       ),
 
     lambda: $ => seq('\\', '(', $.parameters, ')', '.', '(', field('value', $._expression), ')'),
 
-    modulation: $ => seq('[', $.modulators, '->', field('expression', $._expression), ']'),
+    // Precedence over the arrow in `_long_token_after_operand`
+    modulation: $ => seq('[', $.modulators, token(prec(1, '->')), field('expression', $._expression), ']'),
     modulators: $ => sepBy(',', $.modulator),
     modulator: $ => choice(field('name', $.string), seq(field('name', $.string), ':', field('value', $._argument))),
 
     parameters: $ => sepBy(',', $.identifier),
     arguments: $ => sepBy(',', $._argument),
-    _args: $ => sepBy(',', $._argument),
-    // Binary compositions _as arguments_ are restricted to non-parallel compositions,
-    // I assume to avoid ambiguity with commas.
-    // todo: Contributed to Faust: Allow parallel compositions in arguments when surrounded by parentheses?
+    // An expression without top-level `,`, `with` or `letrec`
     _argument: $ =>
       choice(
         alias($.sequential_arg, $.sequential),
@@ -168,7 +181,7 @@ export default grammar({
     recursive_arg: define_binary_comp('~', PREC.RECURSIVE, 'left', $ => $._argument),
     sequential_arg: define_binary_comp(':', PREC.SEQ, 'right', $ => $._argument),
     split_arg: define_binary_comp('<:', PREC.SPLIT, 'right', $ => $._argument),
-    merge_arg: define_binary_comp(':>', PREC.MERGE, 'right', $ => $._argument),
+    merge_arg: define_binary_comp(choice(':>', '+>'), PREC.MERGE, 'right', $ => $._argument),
 
     iteration: $ =>
       seq(
@@ -186,14 +199,17 @@ export default grammar({
     sum: _ => 'sum',
     prod: _ => 'prod',
 
-    with_environment: $ => prec.left(seq(field('expression', $._expression), 'with', field('local_environment', $.environment))),
+    // A `with` block contains only definitions
+    with_environment: $ =>
+      prec.left(seq(field('expression', $._expression), 'with', field('local_environment', alias($._definitions, $.environment)))),
+    _definitions: $ => seq('{', repeat($._definition), '}'),
     environment: $ => seq('{', repeat($._statement), '}'),
 
     letrec_environment: $ => prec.left(seq(field('expression', $._expression), 'letrec', field('local_environment', $.rec_environment))),
     rec_environment: $ => seq('{', repeat($.recinition), optional(seq('where', repeat($._definition))), '}'),
-    recinition: $ => seq(seq("'", field('name', $.identifier)), '=', field('expression', $._expression), ';'),
+    recinition: $ => seq(seq("'", field('name', $.identifier)), $._def, field('expression', $._expression), ';'),
 
-    substitution: $ => seq(field('expression', $._infix_expression), $.substitutions),
+    substitution: $ => prec(PREC.ACCESS, seq(field('expression', $._infix_expression), $.substitutions)),
     substitutions: $ => seq('[', repeat($._definition), ']'),
 
     /* Foreign functions/variables */
@@ -203,7 +219,7 @@ export default grammar({
 
     signature: $ => seq($._type, $.function_names, '(', optional($.parameter_types), ')'),
     parameter_types: $ => sepBy(',', choice($.int_type, $.float_type, $.any_type)),
-    _include_file: $ => field('include_file', choice($.fstring, $.string)),
+    _include_file: $ => choice(field('include_file', choice($.fstring, $.string)), $._long_token_as_include_file),
     function_names: $ =>
       seq(
         $._function_name,
@@ -215,7 +231,7 @@ export default grammar({
     _type: $ => field('type', choice($.int_type, $.float_type)),
 
     waveform: $ => seq('waveform', '{', $.values, '}'),
-    values: $ => sepBy(',', $._number),
+    values: $ => sepBy(',', choice($._number, $.unary_number)),
 
     route: $ =>
       seq(
@@ -343,8 +359,6 @@ export default grammar({
         'control'
       ),
     _prim3: $ => choice('rdtable', 'select2', 'assertbounds'),
-    _prim4: $ => choice('select3'),
-    _prim5: $ => choice('rwtable'),
 
     /** Modifiers **/
     _modifier: $ => choice($.one_sample_delay),
@@ -383,28 +397,21 @@ export default grammar({
     library: $ => seq('library', '(', field('filename', $.string), ')'),
 
     _number: $ => choice($.int, $.real),
-    int: _ => token(seq(sign, repeat1(decimal))),
-    real: _ => {
-      const real_literal = choice(seq(repeat1(decimal), '.', repeat(decimal)), seq(repeat(decimal), '.', repeat1(decimal)));
-      return token(
-        seq(
-          sign,
-          choice(
-            seq(real_literal, optional('f')), //
-            seq(choice(repeat1(decimal), real_literal), 'e', sign, repeat1(decimal), optional('f'))
-          )
-        )
-      );
-    },
+    int: _ => /[0-9]+/,
+    real: _ => /[0-9]+(f|e[-+]?[0-9]+f?)|([0-9]+\.[0-9]*|\.[0-9]+)(e[-+]?[0-9]+)?f?/,
 
-    documentation: $ => seq('<mdoc>', repeat($._doc_content), '</mdoc>'),
-    _doc_content: $ => choice($._doc_char, $.doc_metadata, $.doc_equation, $.doc_diagram, $.doc_listing, $.doc_notice),
-    doc_metadata: $ => seq('<metadata>', repeat($._doc_char), '</metadata>'),
-    doc_equation: $ => seq('<equation>', repeat($._doc_char), '</equation>'),
-    doc_diagram: $ => seq('<diagram>', repeat($._doc_char), '</diagram>'),
+    documentation: $ => seq(optional($.variants), '<mdoc>', repeat($._doc_content), '</mdoc>'),
+    _doc_content: $ => choice($._doc_text, $.doc_metadata, $.doc_equation, $.doc_diagram, $.doc_listing, $.doc_notice),
+    doc_metadata: $ => seq('<metadata>', field('key', $.identifier), '</metadata>'),
+    doc_equation: $ => seq('<equation>', field('expression', $._expression), '</equation>'),
+    doc_diagram: $ => seq('<diagram>', field('expression', $._expression), '</diagram>'),
     doc_listing: $ => seq('<listing', repeat($.doc_attribute), '/>'),
-    doc_notice: _ => seq('<notice', '/>'),
-    doc_attribute: $ => seq(alias($._doc_attribute_key, $.key), '=', alias($._doc_attribute_value, $.value)),
+    doc_notice: _ => token(choice('<notice/>', '<notice />')),
+    doc_attribute: $ =>
+      seq(alias(choice('dependencies', 'mdoctags', 'distributed'), $.key), '=', alias($._doc_attribute_value, $.value)),
+    _doc_attribute_value: _ => seq('"', choice('true', 'false'), '"'),
+    // Free text, including `//`, `/*` and any `<` outside a tag
+    _doc_text: _ => choice(token(prec(1, /[^<]+/)), /</),
 
     _binary_composition: $ => choice($.recursive, $.sequential, $.split, $.merge, $.parallel),
     recursive: define_binary_comp('~', PREC.RECURSIVE, 'left', $ => $._expression),
@@ -435,22 +442,39 @@ export default grammar({
     hgroup_type: _ => 'hgroup',
     tgroup_type: _ => 'tgroup',
 
-    string: _ => /"([^"\\]|\\.)*"/,
-    fstring: _ => /<[a-zA-Z]*\.?[a-zA-Z]*>/,
+    // No escape sequences, backslash or `*/`
+    string: _ => /"([^"\\*]|\*+[^"\\*\/])*\**"/,
+    fstring: _ => fstring,
 
-    // todo Improve qualified identifiers, using a visible rule for 'qualified_identifier'
-    //   See 'qualified_identifier' in https://github.com/tree-sitter/tree-sitter-cpp/blob/master/grammar.js,
-    //   and the test: https://github.com/tree-sitter/tree-sitter-cpp/blob/master/test/corpus/statements.txt#L409-L425
-    identifier: $ => choice($._identifier, 'process', 'effect'),
-    _identifier: $ => prec.right(seq(optional('::'), seq($._id, repeat(seq('::', $._id))))),
-    negate_id: $ => seq('-', $.identifier),
+    // A possibly qualified name as one token
+    identifier: _ => token(seq(optional('::'), id, repeat(seq('::', id)))),
+    // Precedence over `-` followed by the identifier in `_long_token_after_operand`
+    negate_id: $ => prec(PREC.UNARY, seq('-', $.identifier)),
 
-    _id: _ => /_*[a-zA-Z][_a-zA-Z0-9]*/,
+    /*** Longest match ***/
 
-    _doc_char: _ => /[^<]+/,
-    _doc_attribute_key: _ => /[^=\s]+/,
-    _doc_attribute_value: _ => /"([^"]*)"/,
+    // The Faust lexer returns the longest matching token in any parser state.
+    // Tree-sitter lexes only the tokens valid in the current state and would split it into shorter tokens.
+    // Each rule makes a long token valid in one position, followed by `_never`, so the input is an error as it is upstream.
 
-    comment: _ => token(choice(seq('//', /(\\(.|\r?\n)|[^\\\n])*/), seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/'))),
+    // `(+>_)`, `<.h>(1)`, `</diagram> a > b`. With the trailing identifier, node-types.json is unchanged.
+    _long_token_as_operand: $ =>
+      seq(token(choice('<:', '+>', '->', '</equation>', '</diagram>', '</metadata>', fstring)), $._never, $.identifier),
+    // `a->(b)`, `a<b>c`, `a xorb`
+    _long_token_after_operand: $ =>
+      prec(-1, seq($._infix_expression, choice(token(choice('->', fstring)), $.identifier), $._never)),
+    // `<mdoc>` as an include file
+    _long_token_as_include_file: $ => seq(token(prec(1, /<mdoc>/)), $._never, field('include_file', $.string)),
+    // `x=>(1);`
+    _def: $ => choice('=', seq('=>', $._never)),
+    // `minput` is a keyword in no syntax rule. A reserved word must be reachable in the grammar.
+    _unused_keyword: $ => seq('minput', $._never),
+
+    // `_nothing` matches nothing. Error recovery can insert one missing token, so two are required.
+    _never: $ => seq($._nothing, $._nothing),
+    _nothing: _ => /[^\s\S]/,
+
+    // An unclosed block comment extends to the end of the file
+    comment: _ => token(choice(seq('//', /[^\n\r]*/), seq('/*', /([^*]|\*+[^*\/])*/, choice(/\*+\//, /\**/)))),
   },
 });

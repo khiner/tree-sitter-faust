@@ -2,7 +2,7 @@
 
 [Tree-sitter](https://tree-sitter.github.io/) grammar for the [Faust audio programming language](https://faustdoc.grame.fr/manual/syntax/).
 
-Every Faust syntax feature should be supported.
+The grammar follows the lexer and parser of Faust 2.95.4, and every Faust syntax feature should be supported.
 If you encounter any errors parsing a valid Faust program, please file an issue and I'll fix it!
 Also, please file an issue or pull request if you have any suggestions for improving the grammar.
 

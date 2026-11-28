@@ -2073,12 +2073,842 @@
   {
     "type": "doc_diagram",
     "named": true,
-    "fields": {}
+    "fields": {
+      "expression": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
+          {
+            "type": "abs",
+            "named": false
+          },
+          {
+            "type": "access",
+            "named": true
+          },
+          {
+            "type": "acos",
+            "named": false
+          },
+          {
+            "type": "add",
+            "named": true
+          },
+          {
+            "type": "and",
+            "named": true
+          },
+          {
+            "type": "asin",
+            "named": false
+          },
+          {
+            "type": "assertbounds",
+            "named": false
+          },
+          {
+            "type": "atan",
+            "named": false
+          },
+          {
+            "type": "atan2",
+            "named": false
+          },
+          {
+            "type": "attach",
+            "named": false
+          },
+          {
+            "type": "bargraph",
+            "named": true
+          },
+          {
+            "type": "button",
+            "named": true
+          },
+          {
+            "type": "ceil",
+            "named": false
+          },
+          {
+            "type": "checkbox",
+            "named": true
+          },
+          {
+            "type": "component",
+            "named": true
+          },
+          {
+            "type": "control",
+            "named": false
+          },
+          {
+            "type": "cos",
+            "named": false
+          },
+          {
+            "type": "cut",
+            "named": true
+          },
+          {
+            "type": "delay",
+            "named": true
+          },
+          {
+            "type": "div",
+            "named": true
+          },
+          {
+            "type": "enable",
+            "named": false
+          },
+          {
+            "type": "environment",
+            "named": false
+          },
+          {
+            "type": "environment",
+            "named": true
+          },
+          {
+            "type": "eq",
+            "named": true
+          },
+          {
+            "type": "exp",
+            "named": false
+          },
+          {
+            "type": "fconst",
+            "named": true
+          },
+          {
+            "type": "ffunction",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": false
+          },
+          {
+            "type": "floor",
+            "named": false
+          },
+          {
+            "type": "fmod",
+            "named": false
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "fvariable",
+            "named": true
+          },
+          {
+            "type": "ge",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "gt",
+            "named": true
+          },
+          {
+            "type": "highest",
+            "named": false
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "infix",
+            "named": true
+          },
+          {
+            "type": "inputs",
+            "named": true
+          },
+          {
+            "type": "int",
+            "named": false
+          },
+          {
+            "type": "int",
+            "named": true
+          },
+          {
+            "type": "iteration",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "le",
+            "named": true
+          },
+          {
+            "type": "letrec_environment",
+            "named": true
+          },
+          {
+            "type": "library",
+            "named": true
+          },
+          {
+            "type": "log",
+            "named": false
+          },
+          {
+            "type": "log10",
+            "named": false
+          },
+          {
+            "type": "lowest",
+            "named": false
+          },
+          {
+            "type": "lshift",
+            "named": true
+          },
+          {
+            "type": "lt",
+            "named": true
+          },
+          {
+            "type": "max",
+            "named": false
+          },
+          {
+            "type": "mem",
+            "named": true
+          },
+          {
+            "type": "merge",
+            "named": true
+          },
+          {
+            "type": "min",
+            "named": false
+          },
+          {
+            "type": "mod",
+            "named": true
+          },
+          {
+            "type": "modifier",
+            "named": true
+          },
+          {
+            "type": "modulation",
+            "named": true
+          },
+          {
+            "type": "mult",
+            "named": true
+          },
+          {
+            "type": "negate_id",
+            "named": true
+          },
+          {
+            "type": "neq",
+            "named": true
+          },
+          {
+            "type": "numeric_widget",
+            "named": true
+          },
+          {
+            "type": "or",
+            "named": true
+          },
+          {
+            "type": "outputs",
+            "named": true
+          },
+          {
+            "type": "parallel",
+            "named": true
+          },
+          {
+            "type": "partial",
+            "named": true
+          },
+          {
+            "type": "pattern",
+            "named": true
+          },
+          {
+            "type": "pow",
+            "named": false
+          },
+          {
+            "type": "pow",
+            "named": true
+          },
+          {
+            "type": "prefix",
+            "named": false
+          },
+          {
+            "type": "prefix",
+            "named": true
+          },
+          {
+            "type": "prim1",
+            "named": true
+          },
+          {
+            "type": "prim2",
+            "named": true
+          },
+          {
+            "type": "prim3",
+            "named": true
+          },
+          {
+            "type": "prim4",
+            "named": true
+          },
+          {
+            "type": "prim5",
+            "named": true
+          },
+          {
+            "type": "rdtable",
+            "named": false
+          },
+          {
+            "type": "real",
+            "named": true
+          },
+          {
+            "type": "recursive",
+            "named": true
+          },
+          {
+            "type": "remainder",
+            "named": false
+          },
+          {
+            "type": "rint",
+            "named": false
+          },
+          {
+            "type": "round",
+            "named": false
+          },
+          {
+            "type": "route",
+            "named": true
+          },
+          {
+            "type": "rshift",
+            "named": true
+          },
+          {
+            "type": "rwtable",
+            "named": false
+          },
+          {
+            "type": "select2",
+            "named": false
+          },
+          {
+            "type": "select3",
+            "named": false
+          },
+          {
+            "type": "sequential",
+            "named": true
+          },
+          {
+            "type": "sin",
+            "named": false
+          },
+          {
+            "type": "soundfile",
+            "named": true
+          },
+          {
+            "type": "split",
+            "named": true
+          },
+          {
+            "type": "sqrt",
+            "named": false
+          },
+          {
+            "type": "sub",
+            "named": true
+          },
+          {
+            "type": "substitution",
+            "named": true
+          },
+          {
+            "type": "tan",
+            "named": false
+          },
+          {
+            "type": "unary_number",
+            "named": true
+          },
+          {
+            "type": "waveform",
+            "named": true
+          },
+          {
+            "type": "wire",
+            "named": true
+          },
+          {
+            "type": "with_environment",
+            "named": true
+          },
+          {
+            "type": "xor",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "doc_equation",
     "named": true,
-    "fields": {}
+    "fields": {
+      "expression": {
+        "multiple": true,
+        "required": true,
+        "types": [
+          {
+            "type": "(",
+            "named": false
+          },
+          {
+            "type": ")",
+            "named": false
+          },
+          {
+            "type": "abs",
+            "named": false
+          },
+          {
+            "type": "access",
+            "named": true
+          },
+          {
+            "type": "acos",
+            "named": false
+          },
+          {
+            "type": "add",
+            "named": true
+          },
+          {
+            "type": "and",
+            "named": true
+          },
+          {
+            "type": "asin",
+            "named": false
+          },
+          {
+            "type": "assertbounds",
+            "named": false
+          },
+          {
+            "type": "atan",
+            "named": false
+          },
+          {
+            "type": "atan2",
+            "named": false
+          },
+          {
+            "type": "attach",
+            "named": false
+          },
+          {
+            "type": "bargraph",
+            "named": true
+          },
+          {
+            "type": "button",
+            "named": true
+          },
+          {
+            "type": "ceil",
+            "named": false
+          },
+          {
+            "type": "checkbox",
+            "named": true
+          },
+          {
+            "type": "component",
+            "named": true
+          },
+          {
+            "type": "control",
+            "named": false
+          },
+          {
+            "type": "cos",
+            "named": false
+          },
+          {
+            "type": "cut",
+            "named": true
+          },
+          {
+            "type": "delay",
+            "named": true
+          },
+          {
+            "type": "div",
+            "named": true
+          },
+          {
+            "type": "enable",
+            "named": false
+          },
+          {
+            "type": "environment",
+            "named": false
+          },
+          {
+            "type": "environment",
+            "named": true
+          },
+          {
+            "type": "eq",
+            "named": true
+          },
+          {
+            "type": "exp",
+            "named": false
+          },
+          {
+            "type": "fconst",
+            "named": true
+          },
+          {
+            "type": "ffunction",
+            "named": true
+          },
+          {
+            "type": "float",
+            "named": false
+          },
+          {
+            "type": "floor",
+            "named": false
+          },
+          {
+            "type": "fmod",
+            "named": false
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "fvariable",
+            "named": true
+          },
+          {
+            "type": "ge",
+            "named": true
+          },
+          {
+            "type": "group",
+            "named": true
+          },
+          {
+            "type": "gt",
+            "named": true
+          },
+          {
+            "type": "highest",
+            "named": false
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "infix",
+            "named": true
+          },
+          {
+            "type": "inputs",
+            "named": true
+          },
+          {
+            "type": "int",
+            "named": false
+          },
+          {
+            "type": "int",
+            "named": true
+          },
+          {
+            "type": "iteration",
+            "named": true
+          },
+          {
+            "type": "lambda",
+            "named": true
+          },
+          {
+            "type": "le",
+            "named": true
+          },
+          {
+            "type": "letrec_environment",
+            "named": true
+          },
+          {
+            "type": "library",
+            "named": true
+          },
+          {
+            "type": "log",
+            "named": false
+          },
+          {
+            "type": "log10",
+            "named": false
+          },
+          {
+            "type": "lowest",
+            "named": false
+          },
+          {
+            "type": "lshift",
+            "named": true
+          },
+          {
+            "type": "lt",
+            "named": true
+          },
+          {
+            "type": "max",
+            "named": false
+          },
+          {
+            "type": "mem",
+            "named": true
+          },
+          {
+            "type": "merge",
+            "named": true
+          },
+          {
+            "type": "min",
+            "named": false
+          },
+          {
+            "type": "mod",
+            "named": true
+          },
+          {
+            "type": "modifier",
+            "named": true
+          },
+          {
+            "type": "modulation",
+            "named": true
+          },
+          {
+            "type": "mult",
+            "named": true
+          },
+          {
+            "type": "negate_id",
+            "named": true
+          },
+          {
+            "type": "neq",
+            "named": true
+          },
+          {
+            "type": "numeric_widget",
+            "named": true
+          },
+          {
+            "type": "or",
+            "named": true
+          },
+          {
+            "type": "outputs",
+            "named": true
+          },
+          {
+            "type": "parallel",
+            "named": true
+          },
+          {
+            "type": "partial",
+            "named": true
+          },
+          {
+            "type": "pattern",
+            "named": true
+          },
+          {
+            "type": "pow",
+            "named": false
+          },
+          {
+            "type": "pow",
+            "named": true
+          },
+          {
+            "type": "prefix",
+            "named": false
+          },
+          {
+            "type": "prefix",
+            "named": true
+          },
+          {
+            "type": "prim1",
+            "named": true
+          },
+          {
+            "type": "prim2",
+            "named": true
+          },
+          {
+            "type": "prim3",
+            "named": true
+          },
+          {
+            "type": "prim4",
+            "named": true
+          },
+          {
+            "type": "prim5",
+            "named": true
+          },
+          {
+            "type": "rdtable",
+            "named": false
+          },
+          {
+            "type": "real",
+            "named": true
+          },
+          {
+            "type": "recursive",
+            "named": true
+          },
+          {
+            "type": "remainder",
+            "named": false
+          },
+          {
+            "type": "rint",
+            "named": false
+          },
+          {
+            "type": "round",
+            "named": false
+          },
+          {
+            "type": "route",
+            "named": true
+          },
+          {
+            "type": "rshift",
+            "named": true
+          },
+          {
+            "type": "rwtable",
+            "named": false
+          },
+          {
+            "type": "select2",
+            "named": false
+          },
+          {
+            "type": "select3",
+            "named": false
+          },
+          {
+            "type": "sequential",
+            "named": true
+          },
+          {
+            "type": "sin",
+            "named": false
+          },
+          {
+            "type": "soundfile",
+            "named": true
+          },
+          {
+            "type": "split",
+            "named": true
+          },
+          {
+            "type": "sqrt",
+            "named": false
+          },
+          {
+            "type": "sub",
+            "named": true
+          },
+          {
+            "type": "substitution",
+            "named": true
+          },
+          {
+            "type": "tan",
+            "named": false
+          },
+          {
+            "type": "unary_number",
+            "named": true
+          },
+          {
+            "type": "waveform",
+            "named": true
+          },
+          {
+            "type": "wire",
+            "named": true
+          },
+          {
+            "type": "with_environment",
+            "named": true
+          },
+          {
+            "type": "xor",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "doc_listing",
@@ -2098,12 +2928,18 @@
   {
     "type": "doc_metadata",
     "named": true,
-    "fields": {}
-  },
-  {
-    "type": "doc_notice",
-    "named": true,
-    "fields": {}
+    "fields": {
+      "key": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      }
+    }
   },
   {
     "type": "documentation",
@@ -2131,6 +2967,10 @@
         },
         {
           "type": "doc_notice",
+          "named": true
+        },
+        {
+          "type": "variants",
           "named": true
         }
       ]
@@ -3194,12 +4034,17 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "variants",
+          "named": true
+        }
+      ]
     }
-  },
-  {
-    "type": "function_name",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "function_names",
@@ -3284,6 +4129,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "variants",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -3733,11 +4588,6 @@
         ]
       }
     }
-  },
-  {
-    "type": "identifier",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "infix",
@@ -19680,6 +20530,11 @@
     }
   },
   {
+    "type": "value",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "values",
     "named": true,
     "fields": {},
@@ -19693,6 +20548,10 @@
         },
         {
           "type": "real",
+          "named": true
+        },
+        {
+          "type": "unary_number",
           "named": true
         }
       ]
@@ -20171,6 +21030,10 @@
     }
   },
   {
+    "type": "\"",
+    "named": false
+  },
+  {
     "type": "'",
     "named": false
   },
@@ -20212,10 +21075,6 @@
   },
   {
     "type": ":",
-    "named": false
-  },
-  {
-    "type": "::",
     "named": false
   },
   {
@@ -20264,10 +21123,6 @@
   },
   {
     "type": "<metadata>",
-    "named": false
-  },
-  {
-    "type": "<notice",
     "named": false
   },
   {
@@ -20376,12 +21231,12 @@
     "named": true
   },
   {
-    "type": "double_precision",
+    "type": "doc_notice",
     "named": true
   },
   {
-    "type": "effect",
-    "named": false
+    "type": "double_precision",
+    "named": true
   },
   {
     "type": "enable",
@@ -20397,6 +21252,10 @@
   },
   {
     "type": "exp",
+    "named": false
+  },
+  {
+    "type": "false",
     "named": false
   },
   {
@@ -20428,6 +21287,10 @@
     "named": true
   },
   {
+    "type": "function_name",
+    "named": true
+  },
+  {
     "type": "fvariable",
     "named": false
   },
@@ -20453,6 +21316,10 @@
   },
   {
     "type": "hslider_type",
+    "named": true
+  },
+  {
+    "type": "identifier",
     "named": true
   },
   {
@@ -20520,6 +21387,10 @@
     "named": false
   },
   {
+    "type": "minput",
+    "named": false
+  },
+  {
     "type": "mod",
     "named": true
   },
@@ -20553,10 +21424,6 @@
   },
   {
     "type": "prefix",
-    "named": false
-  },
-  {
-    "type": "process",
     "named": false
   },
   {
@@ -20644,8 +21511,8 @@
     "named": true
   },
   {
-    "type": "value",
-    "named": true
+    "type": "true",
+    "named": false
   },
   {
     "type": "vbargraph_type",

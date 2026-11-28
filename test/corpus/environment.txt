@@ -138,3 +138,110 @@ ar(a,r,g) = v letrec {
             left: (identifier)
             operator: (le)
             right: (modifier operand: (identifier) operator: (one_sample_delay))))))))
+
+====
+Environment with any statement
+====
+
+env = environment {
+  import("stdfaust.lib");
+  declare name "Noise";
+  singleprecision declare add author "Karl Hiner";
+  <mdoc>text</mdoc>
+  add = +;
+};
+
+---
+(program
+  (definition
+    variable: (identifier)
+    value: (environment
+      (file_import filename: (string))
+      (global_metadata key: (identifier) value: (string))
+      (function_metadata
+        (variants (single_precision))
+        function_name: (identifier)
+        key: (identifier)
+        value: (string))
+      (documentation)
+      (definition variable: (identifier) value: (add)))))
+
+====
+With environment with an import
+:error
+====
+
+foo = bar with { import("stdfaust.lib"); bar = 1; };
+
+---
+
+====
+With environment with metadata
+:error
+====
+
+foo = bar with { declare name "Noise"; bar = 1; };
+
+---
+
+====
+With environment with documentation
+:error
+====
+
+foo = bar with { <mdoc>text</mdoc> bar = 1; };
+
+---
+
+====
+Import in a substitution
+:error
+====
+
+foo = bar[import("stdfaust.lib");];
+
+---
+
+====
+Variant on a local definition
+====
+
+foo = bar with { singleprecision bar = 1; doubleprecision bar = 2; };
+baz = bar letrec { 'bar = qux; where quadprecision qux = 1; };
+quux = bar[fixedpointprecision qux(x) = x;];
+
+---
+(program
+  (definition
+    variable: (identifier)
+    value: (with_environment
+      expression: (identifier)
+      local_environment: (environment
+        (definition (variants (single_precision)) variable: (identifier) value: (int))
+        (definition (variants (double_precision)) variable: (identifier) value: (int)))))
+  (definition
+    variable: (identifier)
+    value: (letrec_environment
+      expression: (identifier)
+      local_environment: (rec_environment
+        (recinition name: (identifier) expression: (identifier))
+        (definition (variants (quad_precision)) variable: (identifier) value: (int)))))
+  (definition
+    variable: (identifier)
+    value: (substitution
+      expression: (identifier)
+      (substitutions
+        (function_definition
+          (variants (fixed_point_precision))
+          name: (identifier)
+          (arguments (identifier))
+          value: (identifier))))))
+
+====
+Variant on a recursive definition
+:error
+====
+
+foo = bar letrec { singleprecision 'bar = 1; };
+
+---

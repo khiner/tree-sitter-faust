@@ -34,18 +34,139 @@ This process is illustrated on figure 1.
 ---
 (program
   (documentation
-    (doc_metadata)
-    (doc_metadata)
-    (doc_metadata)
-    (doc_metadata)
-    (doc_metadata)
-    (doc_metadata)
-    (doc_metadata)
-    (doc_equation)
-    (doc_diagram)
+    (doc_metadata (identifier))
+    (doc_metadata (identifier))
+    (doc_metadata (identifier))
+    (doc_metadata (identifier))
+    (doc_metadata (identifier))
+    (doc_metadata (identifier))
+    (doc_metadata (identifier))
+    (doc_equation (identifier))
+    (doc_diagram (identifier))
     (doc_listing 
       (doc_attribute (key) (value))
       (doc_attribute (key) (value))
       (doc_attribute (key) (value)))
     (doc_notice)
     (doc_notice)))
+
+====
+Documentation expressions
+====
+
+<mdoc>
+<equation> a < b : + ~ _ with { b = 1; } </equation>
+<diagram>hslider("freq", 440, 20, 20000, 1) : osc</diagram>
+<metadata> math::name </metadata>
+</mdoc>
+
+---
+(program
+  (documentation
+    (doc_equation
+      expression: (with_environment
+        expression: (sequential
+          left: (infix left: (identifier) operator: (lt) right: (identifier))
+          right: (recursive left: (add) right: (wire)))
+        local_environment: (environment
+          (definition variable: (identifier) value: (int)))))
+    (doc_diagram
+      expression: (sequential
+        left: (numeric_widget
+          type: (hslider_type)
+          label: (string)
+          init: (int)
+          min: (int)
+          max: (int)
+          step: (int))
+        right: (identifier)))
+    (doc_metadata key: (identifier))))
+
+====
+Documentation text
+====
+
+<mdoc>
+Text may hold a < b, <b>tags</b> of other kinds, <notice  />, "quotes, \backslashes
+// and what looks like a comment <notice/>
+/* or like the start of one
+</equation> <mdoc> <
+</mdoc>
+foo = 1;
+
+---
+(program
+  (documentation (doc_notice))
+  (definition (identifier) (int)))
+
+====
+Documentation listing attributes
+====
+
+<mdoc>
+<listing/>
+<listing dependencies = "true"
+  mdoctags=" false " />
+</mdoc>
+
+---
+(program
+  (documentation
+    (doc_listing)
+    (doc_listing
+      (doc_attribute (key) (value))
+      (doc_attribute (key) (value)))))
+
+====
+Statement in a documentation equation
+:error
+====
+
+<mdoc><equation>foo = 1;</equation></mdoc>
+
+---
+
+====
+Empty documentation diagram
+:error
+====
+
+<mdoc><diagram></diagram></mdoc>
+
+---
+
+====
+Keyword as documentation metadata
+:error
+====
+
+<mdoc><metadata>int</metadata></mdoc>
+
+---
+
+====
+Expression as documentation metadata
+:error
+====
+
+<mdoc><metadata>a.b</metadata></mdoc>
+
+---
+
+====
+Unknown listing attribute
+:error
+====
+
+<mdoc><listing foo="true" /></mdoc>
+
+---
+
+====
+Unknown listing value
+:error
+====
+
+<mdoc><listing mdoctags="maybe" /></mdoc>
+
+---
