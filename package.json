@@ -2,28 +2,19 @@
   "name": "tree-sitter-faust",
   "version": "1.2.0",
   "description": "Tree-sitter grammar for the Faust audio programming language",
-  "main": "grammar.js",
-  "scripts": {
-    "build": "tree-sitter generate && node-gyp build",
-    "generate": "tree-sitter generate",
-    "test": "tree-sitter test",
-    "parse": "tree-sitter parse"
-  },
-  "tree-sitter": [
-    {
-      "scope": "source.faust",
-      "file-types": [
-        "dsp"
-      ],
-      "highlights": [
-        "queries/highlights.scm"
-      ]
-    }
-  ],
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/khiner/tree-sitter-faust.git"
   },
+  "license": "MIT",
+  "author": "Karl Hiner",
+  "bugs": {
+    "url": "https://github.com/khiner/tree-sitter-faust/issues"
+  },
+  "homepage": "https://github.com/khiner/tree-sitter-faust#readme",
+  "main": "bindings/node",
+  "types": "bindings/node",
   "keywords": [
     "faust",
     "tree-sitter",
@@ -31,17 +22,40 @@
     "parser",
     "lexer"
   ],
-  "author": "Karl Hiner",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/khiner/tree-sitter-faust/issues"
-  },
-  "homepage": "https://github.com/khiner/tree-sitter-faust#readme",
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "binding.gyp",
+    "prebuilds/**",
+    "bindings/node/*",
+    "queries/*",
+    "src/**",
+    "*.wasm"
+  ],
   "dependencies": {
-    "nan": "^2.28.0"
+    "node-addon-api": "^8.9.2",
+    "node-gyp-build": "^4.8.4"
   },
   "devDependencies": {
-    "tree-sitter-cli": "^0.26.10",
-    "node-gyp": "^13.0.1"
+    "prebuildify": "^6.0.1",
+    "tree-sitter": "^0.25.1",
+    "tree-sitter-cli": "^0.27.2"
+  },
+  "peerDependencies": {
+    "tree-sitter": "^0.25.1"
+  },
+  "peerDependenciesMeta": {
+    "tree-sitter": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "install": "node-gyp-build",
+    "generate": "tree-sitter generate",
+    "build": "tree-sitter generate && node-gyp-build",
+    "parse": "tree-sitter parse",
+    "prestart": "tree-sitter build --wasm",
+    "start": "tree-sitter playground",
+    "test": "tree-sitter test && node --test bindings/node/*_test.js"
   }
 }

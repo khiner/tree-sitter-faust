@@ -40,8 +40,9 @@ Install with the `nvim` command:
 ```shell
 $ npm run build # generate and build
 $ npm run generate # tree-sitter generate
-$ npm test # tree-sitter test
+$ npm test # tree-sitter test, then the Node binding test
 $ npm run parse # tree-sitter parse
+$ npm start # build the wasm parser and open the playground
 ```
 
 See [tree-sitter's documentation](https://tree-sitter.github.io/tree-sitter/creating-parsers#tool-overview) for details on tree-sitter CLI commands.
@@ -51,8 +52,3 @@ See [tree-sitter's documentation](https://tree-sitter.github.io/tree-sitter/crea
 - [Faust syntax documentation](https://faustdoc.grame.fr/manual/syntax/)
 - Faust Bison [parser](https://github.com/grame-cncm/faust/blob/master-dev/compiler/parser/faustparser.y) and Flex [lexer](https://github.com/grame-cncm/faust/blob/master-dev/compiler/parser/faustlexer.l) source
 - [Faust box-tester](https://github.com/grame-cncm/faust/blob/master-dev/tools/benchmark/box-tester.cpp)
-
-## TODO
-
-- Add `playground` script for `tree-sitter build-wasm && tree-sitter web-ui`?
-  - Saw this [here](https://github.com/nvim-treesitter/nvim-treesitter/blob/master/CONTRIBUTING.md#parser-configurations)

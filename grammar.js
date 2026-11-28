@@ -29,7 +29,7 @@ const define_infix = ($, symbol, precedence, assoc = 'left') =>
 const decimal = /[0-9]/;
 const sign = optional(/[+-]/);
 
-module.exports = grammar({
+export default grammar({
   name: 'faust',
   extras: $ => [$.comment, /\s/, /\\\r?\n/],
   rules: {

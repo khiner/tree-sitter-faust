@@ -1,17 +1,52 @@
-node_modules
-build
-*.wasm
-*.so
-*.egg-info/
-__pycache__/
-dist/
-
-# Rust
+# Rust artifacts
 target/
-Cargo.lock
 
-# C build artifacts (Makefile)
+# Node artifacts
+build/
+prebuilds/
+node_modules/
+
+# Swift artifacts
+.build/
+
+# Go artifacts
+_obj/
+
+# Python artifacts
+.venv/
+dist/
+*.egg-info
+*.whl
+
+# C artifacts
 *.a
+*.so
+*.so.*
 *.dylib
+*.dll
 *.pc
+*.exp
+*.lib
+
+# Zig artifacts
+.zig-cache/
+zig-cache/
+zig-out/
+
+# Example dirs
+/examples/*/
+
+# Grammar volatiles
+*.wasm
+*.obj
 *.o
+
+# Archives
+*.tar.gz
+*.tgz
+*.zip
+*.jar
+
+# Lockfiles and caches
+Cargo.lock
+__pycache__/
