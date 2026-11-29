@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "tree-sitter-faust"
 description = "Tree-sitter grammar for the Faust audio programming language"
-version = "2.0.0"
+version = "2.0.1"
 keywords = ["incremental", "parsing", "tree-sitter", "faust"]
 classifiers = [
     "Intended Audience :: Developers",

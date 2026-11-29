@@ -405,11 +405,31 @@ export default grammar({
     doc_metadata: $ => seq('<metadata>', field('key', $.identifier), '</metadata>'),
     doc_equation: $ => seq('<equation>', field('expression', $._expression), '</equation>'),
     doc_diagram: $ => seq('<diagram>', field('expression', $._expression), '</diagram>'),
-    doc_listing: $ => seq('<listing', repeat($.doc_attribute), '/>'),
+    doc_listing: $ => seq('<listing', repeat(choice($.doc_attribute, $._lst_skip)), alias($._lst_end, '/>')),
     doc_notice: _ => token(choice('<notice/>', '<notice />')),
     doc_attribute: $ =>
-      seq(alias(choice('dependencies', 'mdoctags', 'distributed'), $.key), '=', alias($._doc_attribute_value, $.value)),
-    _doc_attribute_value: _ => seq('"', choice('true', 'false'), '"'),
+      seq(alias($._lst_key, $.key), repeat($._lst_skip), alias($._lst_eq, '='), repeat($._lst_skip), alias($._doc_attribute_value, $.value)),
+    _doc_attribute_value: $ =>
+      seq(
+        alias($._lst_quote, '"'),
+        repeat($._lst_skip),
+        choice(alias($._lst_true, 'true'), alias($._lst_false, 'false')),
+        repeat($._lst_skip),
+        alias($._lst_quote, '"'),
+      ),
+    // Upstream's lexer skips every other character in a listing tag, comments included.
+    // A listing token out of place is lexed as that token, so the tag is an error.
+    _lst_skip: $ =>
+      choice(
+        token(prec(1, /[^ \t\n\r]/)),
+        seq(choice($._lst_key, $._lst_eq, $._lst_quote, $._lst_true, $._lst_false), $._never),
+      ),
+    _lst_key: _ => token(prec(2, /dependencies|mdoctags|distributed/)),
+    _lst_true: _ => token(prec(2, /true/)),
+    _lst_false: _ => token(prec(2, /false/)),
+    _lst_eq: _ => token(prec(2, /=/)),
+    _lst_quote: _ => token(prec(2, /"/)),
+    _lst_end: _ => token(prec(2, /\/>/)),
     // Free text, including `//`, `/*` and any `<` outside a tag
     _doc_text: _ => choice(token(prec(1, /[^<]+/)), /</),
 

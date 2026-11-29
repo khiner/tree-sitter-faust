@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-faust",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Tree-sitter grammar for the Faust audio programming language",
   "type": "module",
   "repository": {

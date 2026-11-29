@@ -154,6 +154,31 @@ Expression as documentation metadata
 ---
 
 ====
+Characters between listing tokens are skipped
+====
+
+<mdoc>
+<listing junk mdoctagsx = "truex" /* c */ // />
+<listing /* /> */
+</mdoc>
+
+---
+(program
+  (documentation
+    (doc_listing
+      (doc_attribute (key) (value)))
+    (doc_listing)))
+
+====
+Listing token out of place
+:error
+====
+
+<mdoc><listing true /></mdoc>
+
+---
+
+====
 Unknown listing attribute
 :error
 ====
